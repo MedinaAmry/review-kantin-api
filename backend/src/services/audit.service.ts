@@ -1,3 +1,4 @@
+
 import { and, count, desc, eq, gte, lt, sql } from 'drizzle-orm';
 import { db } from '../db';
 import { auditLogs, users } from '../schema';
@@ -8,13 +9,12 @@ import { auditLogs, users } from '../schema';
 
 export type AuditEntry = {
   userId: number;
-  action: string; // LOGIN, LOGOUT, atau <ACTION>_<ENTITY> seperti CREATE_STALL
-  targetTable: string; // USERS, STALLS, REVIEWS
+  action: string;
+  targetTable: string;
   targetId: number;
-  metadata?: Record<string, unknown>; // JANGAN isi password, token, atau cookie
+  metadata?: Record<string, unknown>;
 };
 
-// Bisa berupa `db` biasa atau `tx` (transaksi), karena keduanya punya .insert()
 type Executor = Pick<typeof db, 'insert'>;
 
 export const insertAudit = async (executor: Executor, entry: AuditEntry) => {
@@ -27,8 +27,6 @@ export const insertAudit = async (executor: Executor, entry: AuditEntry) => {
   });
 };
 
-// Untuk LOGIN dan LOGOUT: kalau gagal menulis audit, error hanya dicatat di
-// console dan proses autentikasi TETAP berhasil (best-effort).
 export const recordAuditBestEffort = async (entry: AuditEntry): Promise<boolean> => {
   try {
     await insertAudit(db, entry);
@@ -48,11 +46,11 @@ export type AuditFilters = {
   targetTable?: string;
   targetId?: number;
   userId?: number;
-  from?: string; // YYYY-MM-DD, batas awal hari (inklusif)
-  to?: string; // YYYY-MM-DD, batas akhir hari (inklusif)
+  from?: string;
+  to?: string;
 };
 
-// userName dan userEmail TIDAK disimpan di audit_logs; diambil dari tabel users lewat JOIN
+// Gunakan kolom created_at sesuai tabel AUDIT_LOGS di SQL Server
 const selectAudit = {
   id: auditLogs.id,
   userId: auditLogs.userId,
@@ -62,7 +60,7 @@ const selectAudit = {
   targetTable: auditLogs.targetTable,
   targetId: auditLogs.targetId,
   metadata: auditLogs.metadata,
-  createdAt: auditLogs.timestamp,
+  createdAt: auditLogs.createdAt,
 };
 
 const parseMetadata = (raw: string | null) => {
@@ -70,45 +68,72 @@ const parseMetadata = (raw: string | null) => {
   try {
     return JSON.parse(raw);
   } catch {
-    return raw; // data lama yang bukan JSON ditampilkan apa adanya
+    return raw;
   }
 };
 
-const toItem = (row: any) => ({ ...row, metadata: parseMetadata(row.metadata) });
+const toItem = (row: any) => ({
+  ...row,
+  metadata: parseMetadata(row.metadata),
+});
 
-// Semua filter digabung dengan AND. Nilai selalu lewat parameter (bukan digabung ke string SQL).
 const buildWhere = (f: AuditFilters) => {
   const conditions = [];
+
   if (f.action) conditions.push(eq(auditLogs.action, f.action));
   if (f.targetTable) conditions.push(eq(auditLogs.targetTable, f.targetTable));
   if (f.targetId !== undefined) conditions.push(eq(auditLogs.targetId, f.targetId));
   if (f.userId !== undefined) conditions.push(eq(auditLogs.userId, f.userId));
-  // CONVERT(..., 23) = format ISO yyyy-mm-dd, aman dari pengaruh bahasa/format tanggal server
-  if (f.from) conditions.push(gte(auditLogs.timestamp, sql`CONVERT(DATETIME, ${f.from}, 23)`));
-  if (f.to) conditions.push(lt(auditLogs.timestamp, sql`DATEADD(DAY, 1, CONVERT(DATETIME, ${f.to}, 23))`));
+
+  if (f.from) {
+    conditions.push(
+      gte(auditLogs.createdAt, sql`CONVERT(DATETIME, ${f.from}, 23)`)
+    );
+  }
+
+  if (f.to) {
+    conditions.push(
+      lt(
+        auditLogs.createdAt,
+        sql`DATEADD(DAY, 1, CONVERT(DATETIME, ${f.to}, 23))`
+      )
+    );
+  }
+
   return conditions.length ? and(...conditions) : undefined;
 };
 
-export const listAuditLogs = async (filters: AuditFilters, page: number, pageSize: number) => {
+export const listAuditLogs = async (
+  filters: AuditFilters,
+  page: number,
+  pageSize: number
+) => {
   const where = buildWhere(filters);
 
-  // Pagination dilakukan di database (OFFSET ... FETCH), urut created_at DESC lalu id DESC
   const rows = await db
     .select(selectAudit)
     .from(auditLogs)
     .innerJoin(users, eq(auditLogs.userId, users.id))
     .where(where)
-    .orderBy(desc(auditLogs.timestamp), desc(auditLogs.id))
+    .orderBy(desc(auditLogs.createdAt), desc(auditLogs.id))
     .offset((page - 1) * pageSize)
     .fetch(pageSize);
 
-  // Total dihitung dari baris yang lolos filter (bukan seluruh isi tabel)
-  const [row] = await db.select({ total: count() }).from(auditLogs).where(where);
+  const [row] = await db
+    .select({ total: count() })
+    .from(auditLogs)
+    .where(where);
+
   const total = Number(row.total);
 
   return {
     items: rows.map(toItem),
-    pagination: { page, pageSize, total, totalPages: Math.ceil(total / pageSize) },
+    pagination: {
+      page,
+      pageSize,
+      total,
+      totalPages: Math.ceil(total / pageSize),
+    },
   };
 };
 
@@ -118,5 +143,6 @@ export const getAuditLogById = async (id: number) => {
     .from(auditLogs)
     .innerJoin(users, eq(auditLogs.userId, users.id))
     .where(eq(auditLogs.id, id));
+
   return rows[0] ? toItem(rows[0]) : undefined;
 };

@@ -65,12 +65,13 @@ export const flags = mssqlTable('flags', {
   createdAt: datetime('created_at').default(sql`GETDATE()`),
 });
 
-export const auditLogs = mssqlTable('audit_logs', {
+
+export const auditLogs = mssqlTable('AUDIT_LOGS', {
   id: int().primaryKey().identity(),
   userId: int('user_id').notNull().references(() => users.id),
   action: varchar({ length: 50 }).notNull(),
   targetTable: varchar('target_table', { length: 50 }).notNull(),
   targetId: int('target_id').notNull(),
   metadata: text(),
-  timestamp: datetime().default(sql`GETDATE()`),
+  createdAt: datetime('created_at').default(sql`GETDATE()`),
 });
