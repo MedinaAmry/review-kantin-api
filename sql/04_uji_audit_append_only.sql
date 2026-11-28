@@ -3,13 +3,13 @@
    Jalankan BAGIAN DEMI BAGIAN (blok bagiannya lalu F5), jangan sekaligus.
    Screenshot hasil (tab Messages / Results) pada tiap bagian.
    ===================================================================== */
-USE ReviewKantinDB;
+USE reviw_kantin;
 GO
 
 /* ---- A. Bukti catatan audit tersimpan di database ------------------- */
-SELECT TOP 20 id, user_id, action, target_table, target_id, metadata, [timestamp]
+SELECT TOP 20 id, user_id, action, target_table, target_id, metadata, created_at
 FROM dbo.audit_logs
-ORDER BY [timestamp] DESC, id DESC;
+ORDER BY created_at DESC, id DESC;
 GO
 
 /* ---- B. UPDATE langsung HARUS ditolak trigger (Msg 50010) ----------- */

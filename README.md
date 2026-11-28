@@ -29,7 +29,7 @@ Prasyarat: Node.js 18+, SQL Server (dan SSMS), Git.
 ### 1. Database (SQL Server)
 
 Di SSMS: **File > Open > File**, buka `sql/01_buat_database.sql`, lalu **F5**.
-Script ini membuat database `ReviewKantinDB`, 7 tabel, 4 akun uji, data contoh, serta
+Script ini membuat database `review_kantin`, 7 tabel, 4 akun uji, data contoh, serta
 trigger append-only untuk `audit_logs`.
 
 | Script | Fungsi |
@@ -62,7 +62,7 @@ npm run dev                 # http://localhost:5173
 | Variabel | Keterangan |
 |---|---|
 | `PORT` | Port backend (default 3000) |
-| `DB_SERVER`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Koneksi SQL Server (`DB_NAME=ReviewKantinDB`) |
+| `DB_SERVER`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | Koneksi SQL Server (`DB_NAME=reviw_kantin`) |
 | `JWT_SECRET` | Secret penanda JWT (string acak yang panjang) |
 | `JWT_EXPIRES_IN` | Masa berlaku token, mis. `1d` |
 | `CORS_ORIGIN` | Origin frontend yang diizinkan, default `http://localhost:5173` |

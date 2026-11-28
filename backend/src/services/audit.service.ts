@@ -85,21 +85,20 @@ const buildWhere = (f: AuditFilters) => {
   if (f.targetId !== undefined) conditions.push(eq(auditLogs.targetId, f.targetId));
   if (f.userId !== undefined) conditions.push(eq(auditLogs.userId, f.userId));
 
-  if (f.from) {
-    conditions.push(
-      gte(auditLogs.createdAt, sql`CONVERT(DATETIME, ${f.from}, 23)`)
-    );
-  }
+if (f.from) {
+  conditions.push(
+    gte(auditLogs.createdAt, new Date(`${f.from}T00:00:00`))
+  );
+}
 
-  if (f.to) {
-    conditions.push(
-      lt(
-        auditLogs.createdAt,
-        sql`DATEADD(DAY, 1, CONVERT(DATETIME, ${f.to}, 23))`
-      )
-    );
-  }
+if (f.to) {
+  const nextDay = new Date(`${f.to}T00:00:00`);
+  nextDay.setDate(nextDay.getDate() + 1);
 
+  conditions.push(
+    lt(auditLogs.createdAt, nextDay)
+  );
+}
   return conditions.length ? and(...conditions) : undefined;
 };
 

@@ -5,18 +5,18 @@
 
    Cara pakai: buka file ini di SSMS, lalu tekan F5 (Execute).
    Isi:
-     1. Database ReviewKantinDB
+     1. Database reviw_kantin
      2. 7 tabel: users, stalls, menu_items, reviews, likes, flags, audit_logs
      3. 4 akun uji (password semua akun: password123)
      4. Data contoh warung dan review (hanya jika tabel stalls masih kosong)
      5. Tugas 5: indeks + trigger append-only pada audit_logs
    ===================================================================== */
 
-IF DB_ID(N'ReviewKantinDB') IS NULL
-    CREATE DATABASE ReviewKantinDB;
+IF DB_ID(N'review_kantin') IS NULL
+    CREATE DATABASE review_kantin;
 GO
 
-USE ReviewKantinDB;
+USE reviw_kantin;
 GO
 
 /* ---------------------------- 1. TABEL ---------------------------- */
@@ -106,7 +106,7 @@ CREATE TABLE dbo.audit_logs (
     target_table VARCHAR(50)       NOT NULL,
     target_id    INT               NOT NULL,
     metadata     TEXT              NULL,
-    [timestamp]  DATETIME          NULL CONSTRAINT DF_audit_logs_timestamp DEFAULT GETDATE(),
+    created_at  DATETIME          NULL CONSTRAINT DF_audit_logs_created_at DEFAULT GETDATE(),
     CONSTRAINT FK_audit_logs_user FOREIGN KEY (user_id) REFERENCES dbo.users (id)
 );
 GO
@@ -161,15 +161,15 @@ GO
 
 /* ------------- 4. TUGAS 5: AUDIT LOG APPEND-ONLY + INDEKS ----------- */
 /* Struktur audit_logs sudah memadai: user_id, action, target_table, target_id,
-   metadata (JSON: role, ip_address, user_agent, result), dan [timestamp] (= created_at).
+   metadata (JSON: role, ip_address, user_agent, result), dan created_at (= created_at).
    Yang ditambahkan: indeks untuk filter, dan trigger yang menolak UPDATE/DELETE. */
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_audit_logs_user_id' AND object_id = OBJECT_ID('dbo.audit_logs'))
     CREATE INDEX IX_audit_logs_user_id ON dbo.audit_logs (user_id);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_audit_logs_target_id' AND object_id = OBJECT_ID('dbo.audit_logs'))
     CREATE INDEX IX_audit_logs_target_id ON dbo.audit_logs (target_id);
-IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_audit_logs_timestamp_id' AND object_id = OBJECT_ID('dbo.audit_logs'))
-    CREATE INDEX IX_audit_logs_timestamp_id ON dbo.audit_logs ([timestamp] DESC, id DESC);
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_audit_logs_created_at_id' AND object_id = OBJECT_ID('dbo.audit_logs'))
+    CREATE INDEX IX_audit_logs_created_at_id ON dbo.audit_logs (created_at DESC, id DESC);
 GO
 
 CREATE OR ALTER TRIGGER dbo.TR_AUDIT_LOGS_AppendOnly

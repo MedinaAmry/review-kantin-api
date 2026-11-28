@@ -16,7 +16,7 @@ IF NOT EXISTS (SELECT 1 FROM sys.sql_logins WHERE name = 'kantin_app')
     CREATE LOGIN kantin_app WITH PASSWORD = 'GANTI_PASSWORD_KAMU_123!', CHECK_POLICY = OFF;
 GO
 
-USE ReviewKantinDB;
+USE review_kantin;
 GO
 IF DATABASE_PRINCIPAL_ID('kantin_app') IS NULL
     CREATE USER kantin_app FOR LOGIN kantin_app;
