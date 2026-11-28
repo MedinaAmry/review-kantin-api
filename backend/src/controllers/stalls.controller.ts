@@ -31,10 +31,10 @@ export const getStallById = async (req: Request, res: Response) => {
 
 export const createStall = async (req: Request, res: Response) => {
   try {
-    const created = await stallService.createStall({
-      ...req.validated.body,
-      ownerId: req.user!.id,
-    });
+    const created = await stallService.createStall(
+      { ...req.validated.body, ownerId: req.user!.id },
+      req.user!,
+    );
     return sendSuccess(res, created, 201, 'Stall berhasil dibuat');
   } catch (err) {
     console.error(err);
@@ -51,7 +51,8 @@ export const updateStall = async (req: Request, res: Response) => {
     if (req.user!.role === 'owner' && existing.ownerId !== req.user!.id) {
       return sendError(res, 'Anda bukan pemilik stall ini', 403);
     }
-    const updated = await stallService.updateStall(id, req.validated.body);
+    const updated = await stallService.updateStall(id, req.validated.body, req.user!);
+    if (!updated) return sendError(res, 'Stall tidak ditemukan', 404);
     return sendSuccess(res, updated, 200, 'Stall berhasil diperbarui');
   } catch (err) {
     console.error(err);
@@ -65,7 +66,7 @@ export const deleteStall = async (req: Request, res: Response) => {
     const existing = await stallService.getStallById(id);
     if (!existing) return sendError(res, 'Stall tidak ditemukan', 404);
 
-    await stallService.deleteStall(id);
+    await stallService.deleteStall(id, req.user!);
     return sendSuccess(res, null, 200, 'Stall berhasil dihapus');
   } catch (err) {
     if (isForeignKeyError(err)) {
@@ -86,7 +87,7 @@ export const addReview = async (req: Request, res: Response) => {
       userId: req.user!.id,
       rating: req.validated.body.rating,
       comment: req.validated.body.comment,
-    });
+    }, req.user!);
     return sendSuccess(res, created, 201, 'Review berhasil dibuat');
   } catch (err) {
     console.error(err);

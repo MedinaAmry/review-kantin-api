@@ -8,8 +8,8 @@ export default function Navbar() {
   const toast = useToast();
   const navigate = useNavigate();
 
-  const handleLogout = () => {
-    logout();
+  const handleLogout = async () => {
+    await logout();
     toast.success('Berhasil logout.');
     navigate('/stalls');
   };
@@ -25,6 +25,7 @@ export default function Navbar() {
             Warung
           </NavLink>
           {canCreateStall(user) && <NavLink to="/stalls/new">+ Tambah Warung</NavLink>}
+          {user?.role === 'admin' && <NavLink to="/audit-logs">Audit Log</NavLink>}
         </nav>
         <div className="nav-right">
           {user ? (
