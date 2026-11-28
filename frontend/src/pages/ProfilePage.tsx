@@ -11,6 +11,7 @@ const PERMISSIONS: Record<Role, string[]> = {
     'Menambah warung',
     'Mengubah semua warung',
     'Menghapus warung',
+    'Melihat audit log',
   ],
   owner: [
     'Melihat daftar & detail warung',

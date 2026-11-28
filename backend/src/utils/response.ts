@@ -29,3 +29,8 @@ export const sendError = (
     errors,
   });
 };
+
+// Bentuk respons untuk endpoint audit log: { status: 'success', data }
+export const sendOk = (res: Response, data: unknown, status = 200) => {
+  return res.status(status).json({ status: 'success', data });
+};

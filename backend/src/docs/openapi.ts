@@ -41,6 +41,8 @@ export const openapi = {
       }, ['email', 'password']),
       responses: R(200, 400, 401) } },
     '/auth/me': { get: { tags: ['Auth'], security: secured, summary: 'Profil saya', responses: R(200, 401) } },
+    '/auth/logout': { post: { tags: ['Auth'], security: secured,
+      summary: 'Logout (mencatat audit LOGOUT; token dibuang oleh klien)', responses: R(200, 401) } },
 
     '/stalls': {
       get: { tags: ['Stalls'], summary: 'List stall (publik)', parameters: [
@@ -112,19 +114,27 @@ export const openapi = {
         requestBody: json({ status: { type: 'string', enum: ['pending', 'reviewed', 'rejected'] } }, ['status']),
         responses: R(200, 400, 401, 403, 404) } },
 
-    '/audit': {
-      get: { tags: ['Audit'], security: secured, summary: 'List audit log (admin)', parameters: [
-        { name: 'userId', in: 'query', schema: { type: 'integer' } },
-        { name: 'action', in: 'query', schema: { type: 'string' } },
-        { name: 'targetTable', in: 'query', schema: { type: 'string' } }], responses: R(200, 400, 401, 403) },
-      post: { tags: ['Audit'], security: secured, summary: 'Buat audit log (admin)',
-        requestBody: json({
-          action: { type: 'string', example: 'DELETE' },
-          targetTable: { type: 'string', example: 'reviews' },
-          targetId: { type: 'integer', example: 1 },
-          metadata: { type: 'object' },
-        }, ['action', 'targetTable', 'targetId']),
-        responses: R(201, 400, 401, 403) } },
+    '/audit-logs': {
+      get: { tags: ['Audit'], security: secured,
+        summary: 'List audit log (admin). Filter digabung AND, urut created_at DESC lalu id DESC',
+        description: 'Respons: { status, data: { items, pagination } }. Parameter yang tidak dikenal ditolak 400.',
+        parameters: [
+          { name: 'page', in: 'query', schema: { type: 'integer', minimum: 1, default: 1 } },
+          { name: 'pageSize', in: 'query', schema: { type: 'integer', minimum: 1, maximum: 100, default: 20 } },
+          { name: 'action', in: 'query', description: 'Cocok persis, maks 50 karakter (mis. LOGIN, LOGOUT, CREATE_STALL)', schema: { type: 'string', maxLength: 50 } },
+          { name: 'targetTable', in: 'query', description: 'Cocok persis, maks 50 karakter (mis. USERS, STALLS, REVIEWS)', schema: { type: 'string', maxLength: 50 } },
+          { name: 'targetId', in: 'query', schema: { type: 'integer', minimum: 1 } },
+          { name: 'userId', in: 'query', schema: { type: 'integer', minimum: 1 } },
+          { name: 'from', in: 'query', description: 'YYYY-MM-DD, batas awal hari (inklusif)', schema: { type: 'string', example: '2026-11-01' } },
+          { name: 'to', in: 'query', description: 'YYYY-MM-DD, batas akhir hari (inklusif)', schema: { type: 'string', example: '2026-11-30' } },
+        ],
+        responses: R(200, 400, 401, 403) },
+    },
+    '/audit-logs/{id}': {
+      get: { tags: ['Audit'], security: secured, summary: 'Detail satu audit log (admin)',
+        description: 'Respons: { status, data } berisi userName dan userEmail hasil JOIN ke tabel users. 404 jika tidak ditemukan.',
+        parameters: [idParam], responses: R(200, 400, 401, 403, 404) },
+    },
 
     '/users': { get: { tags: ['Users'], security: secured, summary: 'List user (admin)',
       responses: R(200, 401, 403) } },

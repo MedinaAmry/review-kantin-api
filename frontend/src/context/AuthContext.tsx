@@ -9,7 +9,7 @@ interface AuthContextValue {
   loading: boolean; // true selama sesi lama sedang diverifikasi lewat GET /auth/me
   login: (email: string, password: string) => Promise<User>;
   register: (name: string, email: string, password: string) => Promise<User>;
-  logout: () => void;
+  logout: () => Promise<void>;
 }
 
 const AuthCtx = createContext<AuthContextValue | null>(null);
@@ -66,8 +66,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const register = useCallback((name: string, email: string, password: string) => authApi.register(name, email, password), []);
 
-  // Backend memakai JWT stateless (tidak ada endpoint logout), jadi logout = buang token di klien
-  const logout = useCallback(() => {
+  // Logout: beri tahu backend (supaya audit LOGOUT tercatat), lalu buang token di klien.
+  // Kegagalan memanggil backend tidak boleh menggagalkan logout.
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } catch {
+      /* best-effort: tetap lanjut logout di klien */
+    }
     tokenStore.clear();
     setUser(null);
   }, []);

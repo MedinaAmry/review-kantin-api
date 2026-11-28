@@ -36,7 +36,8 @@ app.use('/api/menu-items', menuItemsRouter);
 app.use('/api/reviews', reviewsRouter);
 app.use('/api/likes', likesRouter);
 app.use('/api/flags', flagsRouter);
-app.use('/api/audit', auditRouter);
+app.use('/api/audit-logs', auditRouter);
+app.use('/api/audit', auditRouter); // alias lama (Tugas 2-4), hanya GET
 app.use('/api/auth', authRouter);
 app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapi));
 

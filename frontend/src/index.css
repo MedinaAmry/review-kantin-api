@@ -164,3 +164,32 @@ textarea { resize: vertical; }
 @media (max-width: 520px) {
   .filters { grid-template-columns: 1fr; }
 }
+
+/* ---------- Audit log (Tugas 5) ---------- */
+.audit-filters { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px 14px; align-items: start; margin-bottom: 14px; }
+.audit-filters .field { margin-bottom: 0; }
+.audit-filter-actions { display: flex; gap: 8px; align-items: center; grid-column: 1 / -1; }
+.audit-toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+.audit-toolbar select { width: auto; padding: 5px 8px; }
+.table-card { padding: 0; overflow: hidden; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 0.93rem; }
+.table th { text-align: left; padding: 11px 14px; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.table td { padding: 11px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.table tbody tr:last-child td { border-bottom: none; }
+.table tbody tr:hover { background: var(--primary-soft); }
+.nowrap { white-space: nowrap; }
+.small { font-size: 0.82rem; }
+.break { word-break: break-all; }
+.audit-login { background: #e1ecfb; color: #2557a7; }
+.audit-logout { background: #ece6f7; color: #5b3aa0; }
+.audit-create { background: #dff3e4; color: #226b32; }
+.audit-update { background: #fff2cf; color: #8a5a00; }
+.audit-delete { background: #fde2e4; color: #b3202f; }
+.audit-ok { background: #dff3e4; color: #226b32; }
+.audit-fail { background: #fde2e4; color: #b3202f; }
+.modal-wide { max-width: 680px; max-height: 88vh; overflow-y: auto; }
+.modal-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; }
+.modal-head h3 { margin: 0; }
+.modal-sub { margin: 16px 0 8px; font-size: 0.95rem; }
+.json { background: var(--bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; overflow-x: auto; font-size: 0.82rem; line-height: 1.5; margin: 0; white-space: pre-wrap; word-break: break-word; }

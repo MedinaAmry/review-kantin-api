@@ -32,8 +32,9 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (res) => res,
   (error) => {
-    const isLoginCall = String(error?.config?.url ?? '').includes('/auth/login');
-    if (axios.isAxiosError(error) && error.response?.status === 401 && !isLoginCall && tokenStore.get()) {
+    const url = String(error?.config?.url ?? '');
+    const isAuthCall = url.includes('/auth/login') || url.includes('/auth/logout');
+    if (axios.isAxiosError(error) && error.response?.status === 401 && !isAuthCall && tokenStore.get()) {
       tokenStore.clear();
       onUnauthorized?.();
     }

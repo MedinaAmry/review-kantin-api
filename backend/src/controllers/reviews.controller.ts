@@ -57,7 +57,7 @@ export const deleteReview = async (req: Request, res: Response) => {
       return sendError(res, 'Anda hanya boleh menghapus review milik sendiri', 403);
     }
 
-    await reviewService.deleteReview(id, existing.stallId);
+    await reviewService.deleteReview(existing, req.user!);
     return sendSuccess(res, null, 200, 'Review berhasil dihapus');
   } catch (err) {
     console.error(err);
